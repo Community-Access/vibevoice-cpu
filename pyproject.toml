@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vibevoice-cpu"
+version = "0.1.0"
+description = "Offline VibeVoice text-to-speech file generation — CPU-native, uses a GPU when available, downloads models and voices on demand."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Taylor Arndt", email = "taylor@techopolisonline.com" },
+  { name = "Community Access" },
+]
+maintainers = [
+  { name = "Taylor Arndt", email = "taylor@techopolisonline.com" },
+]
+keywords = [
+  "vibevoice", "tts", "text-to-speech", "speech-synthesis", "cpu", "offline",
+  "voice-cloning", "neural-tts", "accessibility",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Adaptive Technologies",
+  "Intended Audience :: Developers",
+]
+# Light core deps. The heavy model stack (torch/transformers/diffusers via the
+# `vibevoice` package) is the [model] extra so installing the CLI/helpers is cheap.
+dependencies = [
+  "huggingface-hub>=0.23",
+]
+
+[project.optional-dependencies]
+# The actual inference stack. Pulls the community VibeVoice package + torch.
+model = [
+  "vibevoice",
+  "torch>=2.2",
+  "soundfile>=0.12",
+  # Reliable cross-platform RAM detection for the low-memory warning (macOS has
+  # no SC_AVPHYS_PAGES, so the bare POSIX fallback can't see free RAM there).
+  "psutil>=5.9",
+]
+# Standalone RAM detection if you want the warning without the full model stack.
+ram = ["psutil>=5.9"]
+
+[project.scripts]
+vibevoice-cpu = "vibevoice_cpu.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Community-Access/vibevoice-cpu"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibevoice_cpu"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
